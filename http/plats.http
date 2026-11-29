@@ -1,0 +1,35 @@
+### 1. Créer une catégorie
+POST http://localhost:8081/api/categories
+Content-Type: application/json
+
+{
+  "nom": "Pizzas",
+  "description": "Pizzas au feu de bois"
+}
+
+### 2. Créer un ingrédient
+POST http://localhost:8081/api/ingredients
+Content-Type: application/json
+
+{
+  "nom": "Mozzarella",
+  "unite": "kg",
+  "quantiteStock": 10,
+  "seuilAlerte": 2
+}
+
+### 3. Créer un plat
+POST http://localhost:8081/api/plats
+Content-Type: application/json
+
+{
+  "nom": "Margherita",
+  "description": "Tomate, mozzarella",
+  "prix": 12.5,
+  "disponible": true,
+  "categorieId": 1,
+  "recette": [ { "ingredientId": 1, "quantiteNecessaire": 0.2 } ]
+}
+
+### 4. Voir les plats
+GET http://localhost:8081/api/plats
