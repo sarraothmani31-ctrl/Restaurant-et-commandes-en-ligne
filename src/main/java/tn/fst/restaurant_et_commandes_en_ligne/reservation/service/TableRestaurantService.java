@@ -3,13 +3,13 @@ package tn.fst.restaurant_et_commandes_en_ligne.reservation.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.fst.restaurant_et_commandes_en_ligne.common.exception.BadRequestException;
 import tn.fst.restaurant_et_commandes_en_ligne.common.exception.ResourceNotFoundException;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.dto.TableRestaurantRequest;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.dto.TableRestaurantResponse;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.entity.TableRestaurant;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.repository.ReservationRepository;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.repository.TableRestaurantRepository;
+import tn.fst.restaurant_et_commandes_en_ligne.common.exception.ConflictException;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ public class TableRestaurantService {
 
    public TableRestaurantResponse creer(TableRestaurantRequest req) {
       if (repo.existsByNumero(req.numero()))
-         throw new BadRequestException("Le numéro de table existe déjà : " + req.numero());
+         throw new ConflictException("Le numéro de table existe déjà : " + req.numero());
       TableRestaurant t = TableRestaurant.builder()
               .numero(req.numero()).capacite(req.capacite())
               .active(req.active() == null || req.active()).build();
@@ -40,7 +40,7 @@ public class TableRestaurantService {
    public TableRestaurantResponse modifier(Long id, TableRestaurantRequest req) {
       TableRestaurant t = trouver(id);
       if (!t.getNumero().equals(req.numero()) && repo.existsByNumero(req.numero()))
-         throw new BadRequestException("Le numéro de table existe déjà : " + req.numero());
+         throw new ConflictException("Le numéro de table existe déjà : " + req.numero());
       t.setNumero(req.numero());
       t.setCapacite(req.capacite());
       if (req.active() != null) t.setActive(req.active());
@@ -56,7 +56,7 @@ public class TableRestaurantService {
    public void supprimer(Long id) {
       TableRestaurant t = trouver(id);
       if (reservationRepo.existsByTableRestaurantId(id))
-         throw new BadRequestException("Table liée à des réservations : désactivez-la plutôt");
+         throw new ConflictException("Table liée à des réservations : désactivez-la plutôt");
       repo.delete(t);
    }
 

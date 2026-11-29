@@ -3,7 +3,6 @@ package tn.fst.restaurant_et_commandes_en_ligne.reservation.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.fst.restaurant_et_commandes_en_ligne.common.exception.BadRequestException;
 import tn.fst.restaurant_et_commandes_en_ligne.common.exception.ResourceNotFoundException;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.dto.ReservationRequest;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.dto.ReservationResponse;
@@ -13,6 +12,8 @@ import tn.fst.restaurant_et_commandes_en_ligne.reservation.entity.StatutReservat
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.entity.TableRestaurant;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.repository.ReservationRepository;
 import tn.fst.restaurant_et_commandes_en_ligne.reservation.repository.TableRestaurantRepository;
+import tn.fst.restaurant_et_commandes_en_ligne.common.exception.BusinessException;
+import tn.fst.restaurant_et_commandes_en_ligne.common.exception.ConflictException;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -49,7 +50,7 @@ public class ReservationService {
     public ReservationResponse modifier(Long id, ReservationRequest req) {
         Reservation r = trouver(id);
         if (r.getStatut() != StatutReservation.EN_ATTENTE)
-            throw new BadRequestException("Seule une réservation en attente peut être modifiée");
+            throw new  BusinessException("Seule une réservation en attente peut être modifiée");
         TableRestaurant table = tableService.trouver(req.tableId());
         verifierRegles(table, req.dateReservation(), req.heure(), req.nombrePersonnes(), id);
         r.setTableRestaurant(table);
@@ -67,7 +68,7 @@ public class ReservationService {
     private ReservationResponse changerStatut(Long id, StatutReservation nouveau) {
         Reservation r = trouver(id);
         if (r.getStatut() != StatutReservation.EN_ATTENTE)
-            throw new BadRequestException("Transition impossible depuis le statut " + r.getStatut());
+            throw new BusinessException("Transition impossible depuis le statut " + r.getStatut());
         r.setStatut(nouveau);
         return toResponse(r);
     }
@@ -113,15 +114,15 @@ public class ReservationService {
     private void verifierRegles(TableRestaurant table, LocalDate date, LocalTime heure,
                                 int personnes, Long idIgnore) {
         if (!table.getActive())
-            throw new BadRequestException("La table " + table.getNumero() + " est désactivée");
+            throw new  BusinessException("La table " + table.getNumero() + " est désactivée");
         if (personnes > table.getCapacite())
-            throw new BadRequestException("Capacité dépassée : " + table.getCapacite() + " places maximum");
+            throw new  BusinessException("Capacité dépassée : " + table.getCapacite() + " places maximum");
         boolean conflit = repo.findByTableRestaurantIdAndDateReservationAndStatut(
                         table.getId(), date, StatutReservation.EN_ATTENTE).stream()
                 .filter(r -> !Objects.equals(r.getId(), idIgnore))
                 .anyMatch(r -> enConflit(r.getHeure(), heure));
         if (conflit)
-            throw new BadRequestException("La table " + table.getNumero() + " est déjà réservée sur ce créneau");
+            throw new ConflictException("La table " + table.getNumero() + " est déjà réservée sur ce créneau");
     }
 
     private boolean enConflit(LocalTime existante, LocalTime demandee) {
