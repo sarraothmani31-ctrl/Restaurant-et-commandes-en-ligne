@@ -1,0 +1,63 @@
+### 1. Créer une commande (nécessite un plat existant, voir plats.http)
+POST http://localhost:8089/api/commandes
+Content-Type: application/json
+
+{
+  "type": "SUR_PLACE",
+  "nomClient": "Meriem",
+  "telephoneClient": "50123456",
+  "lignes": [
+    { "platId": 1, "quantite": 2 }
+  ]
+}
+
+### 2. Lister les commandes (filtres optionnels : statut, type, client, date)
+GET http://localhost:8089/api/commandes?statut=EN_ATTENTE&type=SUR_PLACE
+
+### 3. Voir une commande
+GET http://localhost:8089/api/commandes/1
+
+### 4. Voir les lignes d'une commande
+GET http://localhost:8089/api/commandes/1/lignes
+
+### 5. Commandes d'un client / contenant un plat
+GET http://localhost:8089/api/commandes/client/50123456
+
+###
+GET http://localhost:8089/api/commandes/plat/1
+
+### 6. Modifier (uniquement EN_ATTENTE) : infos client et/ou remplacement des lignes
+PUT http://localhost:8089/api/commandes/1
+Content-Type: application/json
+
+{
+  "nomClient": "Meriem B.",
+  "lignes": [ { "platId": 1, "quantite": 3 } ]
+}
+
+### 7. Valider la commande -> EN_PREPARATION (déduit le stock des ingrédients)
+PATCH http://localhost:8089/api/commandes/1/statut
+Content-Type: application/json
+
+{ "statut": "EN_PREPARATION" }
+
+### 8. Commande prête
+PATCH http://localhost:8089/api/commandes/1/statut
+Content-Type: application/json
+
+{ "statut": "PRETE" }
+
+### 9. Commande terminée
+PATCH http://localhost:8089/api/commandes/1/statut
+Content-Type: application/json
+
+{ "statut": "TERMINEE" }
+
+### 10. Annuler (remet le stock si elle était EN_PREPARATION)
+PATCH http://localhost:8089/api/commandes/1/statut
+Content-Type: application/json
+
+{ "statut": "ANNULEE" }
+
+### 11. Supprimer (uniquement EN_ATTENTE ou ANNULEE, sans livraison)
+DELETE http://localhost:8089/api/commandes/1
