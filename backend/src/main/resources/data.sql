@@ -430,3 +430,1397 @@ HAVING NOT EXISTS (SELECT 1 FROM plat WHERE nom = 'Sauce algérienne');
 INSERT INTO plat (nom, description, prix, disponible, categorie_id)
 SELECT 'Sauce piquante', '', 4.000, 1, MIN(id) FROM categorie WHERE nom = 'Accompagnements'
 HAVING NOT EXISTS (SELECT 1 FROM plat WHERE nom = 'Sauce piquante');
+
+-- Stock des ingrédients (nom unique : IGNORE évite les doublons au redémarrage)
+INSERT IGNORE INTO ingredient (nom, unite, quantite_stock, seuil_alerte) VALUES
+('Semoule', 'kg', 40, 5),
+('Farine', 'kg', 40, 6),
+('Pâtes', 'kg', 15, 3),
+('Riz', 'kg', 15, 3),
+('Pois chiches', 'kg', 10, 2),
+('Agneau', 'kg', 25, 4),
+('Poulet', 'kg', 25, 4),
+('Viande de boeuf', 'kg', 20, 3),
+('Merguez', 'kg', 8, 1.5),
+('Poisson', 'kg', 20, 3),
+('Poulpe', 'kg', 12, 2),
+('Crevettes', 'kg', 8, 2),
+('Calamars', 'kg', 8, 1.5),
+('Moules', 'kg', 6, 1),
+('Thon', 'kg', 6, 1),
+('Pommes de terre', 'kg', 30, 5),
+('Tomates', 'kg', 30, 5),
+('Poivrons', 'kg', 15, 3),
+('Piments', 'kg', 6, 1),
+('Oignons', 'kg', 20, 3),
+('Ail', 'kg', 5, 1),
+('Carottes', 'kg', 10, 2),
+('Concombres', 'kg', 10, 2),
+('Laitue', 'kg', 8, 1.5),
+('Légumes de saison', 'kg', 30, 5),
+('Olives', 'kg', 10, 2),
+('Harissa', 'kg', 8, 1.5),
+('Épices', 'kg', 5, 1),
+('Poudre de mloukhia', 'kg', 5, 1),
+('Fromage', 'kg', 10, 2),
+('Beurre', 'kg', 8, 1.5),
+('Sucre', 'kg', 30, 5),
+('Miel', 'kg', 8, 1.5),
+('Chocolat', 'kg', 5, 1),
+('Dattes', 'kg', 15, 3),
+('Amandes', 'kg', 10, 2),
+('Pignons de pin', 'kg', 3, 0.5),
+('Zgougou', 'kg', 4, 0.8),
+('Citrons', 'kg', 15, 3),
+('Oranges', 'kg', 25, 4),
+('Fraises', 'kg', 8, 1.5),
+('Bananes', 'kg', 10, 2),
+('Pommes', 'kg', 10, 2),
+('Menthe', 'kg', 3, 0.5),
+('Thé', 'kg', 3, 0.5),
+('Café', 'kg', 5, 1),
+('Huile d''olive', 'L', 30, 5),
+('Huile de friture', 'L', 50, 8),
+('Lait', 'L', 20, 4),
+('Eau de fleur d''oranger', 'L', 3, 0.5),
+('Oeufs', 'pièce', 300, 40),
+('Feuilles de brick', 'pièce', 400, 60),
+('Pain', 'pièce', 100, 20),
+('Eau minérale', 'bouteille', 150, 30),
+('Eau gazeuse', 'bouteille', 80, 20),
+('Boga', 'bouteille', 120, 24),
+('Apla', 'bouteille', 120, 24),
+('Coca-Cola', 'bouteille', 120, 24),
+('Fanta', 'bouteille', 80, 20),
+('Sprite', 'bouteille', 80, 20);
+
+-- Recettes : quantité d'ingrédient pour 1 plat (NOT EXISTS évite les doublons)
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Salade méchouia' AND i.nom = 'Poivrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Salade méchouia' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Salade méchouia' AND i.nom = 'Ail'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Salade méchouia' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Salade tunisienne' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Salade tunisienne' AND i.nom = 'Concombres'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Salade tunisienne' AND i.nom = 'Poivrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Salade tunisienne' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Salade tunisienne' AND i.nom = 'Olives'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Salade tunisienne' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Omek Houria' AND i.nom = 'Carottes'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Omek Houria' AND i.nom = 'Ail'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Omek Houria' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Omek Houria' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Slata blankit' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Slata blankit' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Slata blankit' AND i.nom = 'Olives'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Slata blankit' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Salade de poulpe' AND i.nom = 'Poulpe'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Salade de poulpe' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Salade de poulpe' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Salade de poulpe' AND i.nom = 'Citrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Salade de poulpe' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Salade de pommes de terre' AND i.nom = 'Pommes de terre'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Salade de pommes de terre' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Salade de pommes de terre' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Brik à l''œuf' AND i.nom = 'Feuilles de brick'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Brik à l''œuf' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Brik à l''œuf' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Brik au thon' AND i.nom = 'Feuilles de brick'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Brik au thon' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Brik au thon' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Brik au thon' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Brik aux crevettes' AND i.nom = 'Feuilles de brick'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .07 FROM plat p, ingredient i WHERE p.nom = 'Brik aux crevettes' AND i.nom = 'Crevettes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Brik aux crevettes' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Brik aux crevettes' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 3 FROM plat p, ingredient i WHERE p.nom = 'Doigts de Fatma' AND i.nom = 'Feuilles de brick'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Doigts de Fatma' AND i.nom = 'Agneau'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Doigts de Fatma' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Fricassé tunisien' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Fricassé tunisien' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Fricassé tunisien' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Fricassé tunisien' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Fricassé tunisien' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Fricassé tunisien' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Couscous à l''agneau' AND i.nom = 'Semoule'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Couscous à l''agneau' AND i.nom = 'Agneau'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Couscous à l''agneau' AND i.nom = 'Pois chiches'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Couscous à l''agneau' AND i.nom = 'Légumes de saison'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Couscous à l''agneau' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Couscous à l''agneau' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poulet' AND i.nom = 'Semoule'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .3 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poulet' AND i.nom = 'Poulet'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poulet' AND i.nom = 'Pois chiches'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poulet' AND i.nom = 'Légumes de saison'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poulet' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poulet' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poisson' AND i.nom = 'Semoule'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .3 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poisson' AND i.nom = 'Poisson'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poisson' AND i.nom = 'Légumes de saison'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poisson' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Couscous au poisson' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Couscous aux légumes' AND i.nom = 'Semoule'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Couscous aux légumes' AND i.nom = 'Pois chiches'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .35 FROM plat p, ingredient i WHERE p.nom = 'Couscous aux légumes' AND i.nom = 'Légumes de saison'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Couscous aux légumes' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Couscous aux légumes' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Rouz Jerbi' AND i.nom = 'Riz'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Rouz Jerbi' AND i.nom = 'Agneau'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Rouz Jerbi' AND i.nom = 'Légumes de saison'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Rouz Jerbi' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Rouz Jerbi' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Mloukhiya' AND i.nom = 'Poudre de mloukhia'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Mloukhiya' AND i.nom = 'Viande de boeuf'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Mloukhiya' AND i.nom = 'Ail'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Mloukhiya' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Kamounia' AND i.nom = 'Viande de boeuf'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Kamounia' AND i.nom = 'Épices'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Kamounia' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Kamounia' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .3 FROM plat p, ingredient i WHERE p.nom = 'Mosli poulet' AND i.nom = 'Poulet'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Mosli poulet' AND i.nom = 'Pommes de terre'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Mosli poulet' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Mosli poulet' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Mosli agneau' AND i.nom = 'Agneau'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Mosli agneau' AND i.nom = 'Pommes de terre'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Mosli agneau' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Mosli agneau' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Marqa jelbana' AND i.nom = 'Agneau'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Marqa jelbana' AND i.nom = 'Légumes de saison'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Marqa jelbana' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Marqa jelbana' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 3 FROM plat p, ingredient i WHERE p.nom = 'Tajine tunisien' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Tajine tunisien' AND i.nom = 'Poulet'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Tajine tunisien' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Tajine tunisien' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 2 FROM plat p, ingredient i WHERE p.nom = 'Chakchouka' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Chakchouka' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Chakchouka' AND i.nom = 'Poivrons'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Chakchouka' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Chakchouka' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Ojja merguez' AND i.nom = 'Merguez'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 2 FROM plat p, ingredient i WHERE p.nom = 'Ojja merguez' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Ojja merguez' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .015 FROM plat p, ingredient i WHERE p.nom = 'Ojja merguez' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Ojja merguez' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux crevettes' AND i.nom = 'Crevettes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 2 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux crevettes' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux crevettes' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .015 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux crevettes' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux crevettes' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux fruits de mer' AND i.nom = 'Crevettes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux fruits de mer' AND i.nom = 'Calamars'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux fruits de mer' AND i.nom = 'Moules'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 2 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux fruits de mer' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux fruits de mer' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .015 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux fruits de mer' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Ojja aux fruits de mer' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Kafteji' AND i.nom = 'Poivrons'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Kafteji' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Kafteji' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 2 FROM plat p, ingredient i WHERE p.nom = 'Kafteji' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Kafteji' AND i.nom = 'Huile de friture'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Lablabi' AND i.nom = 'Pois chiches'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Lablabi' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Lablabi' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .015 FROM plat p, ingredient i WHERE p.nom = 'Lablabi' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Lablabi' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Nwasser au poulet' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Nwasser au poulet' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Nwasser au poulet' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Nwasser au poulet' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Nwasser à l''agneau' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Nwasser à l''agneau' AND i.nom = 'Agneau'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Nwasser à l''agneau' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Nwasser à l''agneau' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Makarouna au poulet' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Makarouna au poulet' AND i.nom = 'Poulet'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Makarouna au poulet' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Makarouna au poulet' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Makarouna au poulet' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Makarouna à la viande' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Makarouna à la viande' AND i.nom = 'Viande de boeuf'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Makarouna à la viande' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Makarouna à la viande' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Makarouna à la viande' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti à la viande' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti à la viande' AND i.nom = 'Viande de boeuf'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti à la viande' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti à la viande' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti aux fruits de mer' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti aux fruits de mer' AND i.nom = 'Crevettes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti aux fruits de mer' AND i.nom = 'Calamars'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti aux fruits de mer' AND i.nom = 'Moules'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti aux fruits de mer' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti aux fruits de mer' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti au poulet' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti au poulet' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti au poulet' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Spaghetti au poulet' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux crevettes' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux crevettes' AND i.nom = 'Crevettes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux crevettes' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux crevettes' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Pâtes à la sauce tomate' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Pâtes à la sauce tomate' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Pâtes à la sauce tomate' AND i.nom = 'Ail'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Pâtes à la sauce tomate' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Lasagnes à la tunisienne' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Lasagnes à la tunisienne' AND i.nom = 'Viande de boeuf'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Lasagnes à la tunisienne' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Lasagnes à la tunisienne' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Escalope de poulet grillée' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Escalope de poulet grillée' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Brochettes de poulet' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Brochettes de poulet' AND i.nom = 'Poivrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Brochettes de poulet' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Brochettes d''agneau' AND i.nom = 'Agneau'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Brochettes d''agneau' AND i.nom = 'Poivrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Brochettes d''agneau' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .3 FROM plat p, ingredient i WHERE p.nom = 'Côtelettes d''agneau' AND i.nom = 'Agneau'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Côtelettes d''agneau' AND i.nom = 'Épices'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Merguez grillées' AND i.nom = 'Merguez'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .3 FROM plat p, ingredient i WHERE p.nom = 'Viande grillée' AND i.nom = 'Viande de boeuf'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Viande grillée' AND i.nom = 'Épices'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Mixte de grillades' AND i.nom = 'Agneau'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Mixte de grillades' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Mixte de grillades' AND i.nom = 'Merguez'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .4 FROM plat p, ingredient i WHERE p.nom = 'Poulet grillé' AND i.nom = 'Poulet'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Poulet grillé' AND i.nom = 'Épices'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Chich taouk' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Chich taouk' AND i.nom = 'Ail'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Chich taouk' AND i.nom = 'Citrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Chich taouk' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .35 FROM plat p, ingredient i WHERE p.nom = 'Poisson grillé' AND i.nom = 'Poisson'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Poisson grillé' AND i.nom = 'Citrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Poisson grillé' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .35 FROM plat p, ingredient i WHERE p.nom = 'Poisson frit' AND i.nom = 'Poisson'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Poisson frit' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Poisson frit' AND i.nom = 'Huile de friture'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .35 FROM plat p, ingredient i WHERE p.nom = 'Poisson au four' AND i.nom = 'Poisson'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Poisson au four' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Poisson au four' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Poisson au four' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .3 FROM plat p, ingredient i WHERE p.nom = 'Poisson en sauce piquante' AND i.nom = 'Poisson'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Poisson en sauce piquante' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Poisson en sauce piquante' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Poisson en sauce piquante' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Calamars farcis' AND i.nom = 'Calamars'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Calamars farcis' AND i.nom = 'Riz'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Calamars farcis' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Crevettes sautées' AND i.nom = 'Crevettes'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Crevettes sautées' AND i.nom = 'Ail'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Crevettes sautées' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Riz aux fruits de mer' AND i.nom = 'Riz'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Riz aux fruits de mer' AND i.nom = 'Crevettes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Riz aux fruits de mer' AND i.nom = 'Calamars'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Riz aux fruits de mer' AND i.nom = 'Moules'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux fruits de mer' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux fruits de mer' AND i.nom = 'Crevettes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux fruits de mer' AND i.nom = 'Calamars'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Pâtes aux fruits de mer' AND i.nom = 'Moules'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .3 FROM plat p, ingredient i WHERE p.nom = 'Moules en sauce' AND i.nom = 'Moules'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Moules en sauce' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Moules en sauce' AND i.nom = 'Ail'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Fruits de mer grillés' AND i.nom = 'Crevettes'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Fruits de mer grillés' AND i.nom = 'Calamars'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Fruits de mer grillés' AND i.nom = 'Poulpe'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Fruits de mer grillés' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich tunisien' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Sandwich tunisien' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich tunisien' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Sandwich tunisien' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Sandwich tunisien' AND i.nom = 'Olives'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich escalope' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Sandwich escalope' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Sandwich escalope' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kafteji' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kafteji' AND i.nom = 'Poivrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kafteji' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kafteji' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kafteji' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Chapati tunisien' AND i.nom = 'Farine'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Chapati tunisien' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Chapati tunisien' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Chapati tunisien' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Mlewi farci' AND i.nom = 'Semoule'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Mlewi farci' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Mlewi farci' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Mlewi farci' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Makloub' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Makloub' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Makloub' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Fricassé' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Fricassé' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Fricassé' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Fricassé' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Fricassé' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich thon' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Sandwich thon' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Sandwich thon' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich chawarma' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Sandwich chawarma' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Sandwich chawarma' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kebab' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kebab' AND i.nom = 'Viande de boeuf'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kebab' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Sandwich kebab' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich merguez' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Sandwich merguez' AND i.nom = 'Merguez'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sandwich baguette farcie' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Sandwich baguette farcie' AND i.nom = 'Poulet'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Sandwich baguette farcie' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Sandwich baguette farcie' AND i.nom = 'Laitue'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Pizza tunisienne' AND i.nom = 'Farine'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Pizza tunisienne' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Pizza tunisienne' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Pizza tunisienne' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Pizza tunisienne' AND i.nom = 'Olives'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Pizza margherita' AND i.nom = 'Farine'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Pizza margherita' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Pizza margherita' AND i.nom = 'Tomates'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Pizza quatre fromages' AND i.nom = 'Farine'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Pizza quatre fromages' AND i.nom = 'Fromage'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Pizza escalope' AND i.nom = 'Farine'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Pizza escalope' AND i.nom = 'Poulet'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Pizza escalope' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Pizza escalope' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Pizza thon' AND i.nom = 'Farine'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Pizza thon' AND i.nom = 'Thon'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Pizza thon' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Pizza thon' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Chorba au poulet' AND i.nom = 'Poulet'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Chorba au poulet' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Chorba au poulet' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Chorba aux boulettes' AND i.nom = 'Viande de boeuf'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Chorba aux boulettes' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Chorba aux boulettes' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Soupe de légumes' AND i.nom = 'Légumes de saison'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Soupe de légumes' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Soupe de poisson' AND i.nom = 'Poisson'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Soupe de poisson' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Soupe de poisson' AND i.nom = 'Pâtes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Makroudh' AND i.nom = 'Semoule'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Makroudh' AND i.nom = 'Dattes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Makroudh' AND i.nom = 'Miel'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Makroudh' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 3 FROM plat p, ingredient i WHERE p.nom = 'Baklawa tunisienne' AND i.nom = 'Feuilles de brick'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Baklawa tunisienne' AND i.nom = 'Amandes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Baklawa tunisienne' AND i.nom = 'Miel'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Baklawa tunisienne' AND i.nom = 'Beurre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Kaak warka' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Kaak warka' AND i.nom = 'Amandes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Kaak warka' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Kaak warka' AND i.nom = 'Eau de fleur d''oranger'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Ghraiba homs' AND i.nom = 'Pois chiches'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Ghraiba homs' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Ghraiba homs' AND i.nom = 'Beurre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Ghraiba droô' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Ghraiba droô' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Ghraiba droô' AND i.nom = 'Beurre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 2 FROM plat p, ingredient i WHERE p.nom = 'Samsa' AND i.nom = 'Feuilles de brick'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Samsa' AND i.nom = 'Amandes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Samsa' AND i.nom = 'Miel'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Samsa' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Yoyo tunisien' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Yoyo tunisien' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Yoyo tunisien' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Yoyo tunisien' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Bambalouni' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Bambalouni' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Bambalouni' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Zlabia' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Zlabia' AND i.nom = 'Miel'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Zlabia' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Mlabes' AND i.nom = 'Amandes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Mlabes' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Assida zgougou' AND i.nom = 'Zgougou'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Assida zgougou' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Assida zgougou' AND i.nom = 'Amandes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Assida bidha' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Assida bidha' AND i.nom = 'Miel'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Assida bidha' AND i.nom = 'Beurre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Bouza' AND i.nom = 'Lait'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Bouza' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Bouza' AND i.nom = 'Amandes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Crème dessert' AND i.nom = 'Lait'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Crème dessert' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Crème dessert' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Salade de fruits' AND i.nom = 'Oranges'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Salade de fruits' AND i.nom = 'Pommes'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Salade de fruits' AND i.nom = 'Bananes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Salade de fruits' AND i.nom = 'Fraises'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Tiramisu' AND i.nom = 'Fromage'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Tiramisu' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Tiramisu' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Tiramisu' AND i.nom = 'Café'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Fondant au chocolat' AND i.nom = 'Chocolat'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Fondant au chocolat' AND i.nom = 'Beurre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 2 FROM plat p, ingredient i WHERE p.nom = 'Fondant au chocolat' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Fondant au chocolat' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Fondant au chocolat' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .06 FROM plat p, ingredient i WHERE p.nom = 'Crêpe au chocolat' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Crêpe au chocolat' AND i.nom = 'Lait'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Crêpe au chocolat' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Crêpe au chocolat' AND i.nom = 'Chocolat'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Gaufre' AND i.nom = 'Farine'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Gaufre' AND i.nom = 'Lait'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Gaufre' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Gaufre' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Glace' AND i.nom = 'Lait'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Glace' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Eau minérale' AND i.nom = 'Eau minérale'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Eau gazeuse' AND i.nom = 'Eau gazeuse'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Boga' AND i.nom = 'Boga'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Apla' AND i.nom = 'Apla'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Coca-Cola' AND i.nom = 'Coca-Cola'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Fanta' AND i.nom = 'Fanta'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sprite' AND i.nom = 'Sprite'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .4 FROM plat p, ingredient i WHERE p.nom = 'Jus d''orange' AND i.nom = 'Oranges'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Jus de citron' AND i.nom = 'Citrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Jus de citron' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Citronnade tunisienne' AND i.nom = 'Citrons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Citronnade tunisienne' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Citronnade tunisienne' AND i.nom = 'Menthe'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Jus de fraise' AND i.nom = 'Fraises'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Jus de fraise' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .2 FROM plat p, ingredient i WHERE p.nom = 'Jus de banane' AND i.nom = 'Bananes'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Jus de banane' AND i.nom = 'Lait'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Jus de banane' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .35 FROM plat p, ingredient i WHERE p.nom = 'Jus de pomme' AND i.nom = 'Pommes'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .15 FROM plat p, ingredient i WHERE p.nom = 'Cocktail de fruits' AND i.nom = 'Oranges'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Cocktail de fruits' AND i.nom = 'Pommes'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Cocktail de fruits' AND i.nom = 'Bananes'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Cocktail de fruits' AND i.nom = 'Fraises'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Thé à la menthe' AND i.nom = 'Thé'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Thé à la menthe' AND i.nom = 'Menthe'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Thé à la menthe' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Thé aux pignons' AND i.nom = 'Thé'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Thé aux pignons' AND i.nom = 'Menthe'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Thé aux pignons' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Thé aux pignons' AND i.nom = 'Pignons de pin'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .008 FROM plat p, ingredient i WHERE p.nom = 'Café express' AND i.nom = 'Café'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .008 FROM plat p, ingredient i WHERE p.nom = 'Café express' AND i.nom = 'Sucre'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .012 FROM plat p, ingredient i WHERE p.nom = 'Café turc' AND i.nom = 'Café'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Café turc' AND i.nom = 'Sucre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Cappuccino' AND i.nom = 'Café'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .12 FROM plat p, ingredient i WHERE p.nom = 'Cappuccino' AND i.nom = 'Lait'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .008 FROM plat p, ingredient i WHERE p.nom = 'Cappuccino' AND i.nom = 'Sucre'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Frites' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Frites' AND i.nom = 'Huile de friture'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Riz blanc' AND i.nom = 'Riz'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Riz blanc' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Riz aux légumes' AND i.nom = 'Riz'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Riz aux légumes' AND i.nom = 'Légumes de saison'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Riz aux légumes' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Légumes grillés' AND i.nom = 'Légumes de saison'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Légumes grillés' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .1 FROM plat p, ingredient i WHERE p.nom = 'Salade verte' AND i.nom = 'Laitue'
+                                                  AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Salade verte' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Salade composée' AND i.nom = 'Laitue'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .08 FROM plat p, ingredient i WHERE p.nom = 'Salade composée' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Salade composée' AND i.nom = 'Concombres'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Salade composée' AND i.nom = 'Olives'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Purée de pommes de terre' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Purée de pommes de terre' AND i.nom = 'Lait'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Purée de pommes de terre' AND i.nom = 'Beurre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .25 FROM plat p, ingredient i WHERE p.nom = 'Pommes de terre sautées' AND i.nom = 'Pommes de terre'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Pommes de terre sautées' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Pain tunisien' AND i.nom = 'Pain'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Harissa' AND i.nom = 'Harissa'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Harissa' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sauce mayonnaise' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .05 FROM plat p, ingredient i WHERE p.nom = 'Sauce mayonnaise' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Sauce mayonnaise' AND i.nom = 'Citrons'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, 1 FROM plat p, ingredient i WHERE p.nom = 'Sauce algérienne' AND i.nom = 'Oeufs'
+                                                 AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .04 FROM plat p, ingredient i WHERE p.nom = 'Sauce algérienne' AND i.nom = 'Huile de friture'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .005 FROM plat p, ingredient i WHERE p.nom = 'Sauce algérienne' AND i.nom = 'Harissa'
+                                                    AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Sauce algérienne' AND i.nom = 'Oignons'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .02 FROM plat p, ingredient i WHERE p.nom = 'Sauce piquante' AND i.nom = 'Piments'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .03 FROM plat p, ingredient i WHERE p.nom = 'Sauce piquante' AND i.nom = 'Tomates'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
+INSERT INTO plat_ingredient (plat_id, ingredient_id, quantite_necessaire)
+SELECT p.id, i.id, .01 FROM plat p, ingredient i WHERE p.nom = 'Sauce piquante' AND i.nom = 'Huile d''olive'
+                                                   AND NOT EXISTS (SELECT 1 FROM plat_ingredient x WHERE x.plat_id = p.id AND x.ingredient_id = i.id);
